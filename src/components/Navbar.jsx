@@ -50,11 +50,17 @@ export default function Navbar() {
       const aboutElem = document.getElementById('about')
       const workElem = document.getElementById('work')
 
+      // Top of page: Always highlight 'home'
+      if (scrollY < 150) {
+        setActiveSection('home')
+        return
+      }
+
       if (contactElem && scrollY + windowHeight >= document.documentElement.scrollHeight - 160) {
         setActiveSection('contact')
-      } else if (aboutElem && scrollY >= aboutElem.offsetTop - 240) {
+      } else if (aboutElem && aboutElem.getBoundingClientRect().top <= 260) {
         setActiveSection('about')
-      } else if (workElem && scrollY >= workElem.offsetTop - 240) {
+      } else if (workElem && workElem.getBoundingClientRect().top <= 260) {
         setActiveSection('work')
       } else {
         setActiveSection('home')
