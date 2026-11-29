@@ -208,7 +208,7 @@ export default function OtherWorkSection() {
   }
 
   return (
-    <section className="bg-[#F6F5F1] text-charcoal-900 pt-8 sm:pt-12 md:pt-14 pb-24 sm:pb-28 md:pb-32 overflow-hidden">
+    <section id="other-work" className="bg-[#F2F0EC] text-charcoal-900 pt-8 sm:pt-12 md:pt-14 pb-24 sm:pb-28 md:pb-32 overflow-hidden scroll-mt-12">
       {/* Title */}
       <ScrollReveal className="max-w-[1120px] mx-auto px-5 sm:px-8 lg:px-12 mb-8 sm:mb-10">
         <h2 className="font-handwriting italic text-2xl sm:text-3xl md:text-[34px] text-[#1A1A1A] font-normal">

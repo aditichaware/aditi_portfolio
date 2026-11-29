@@ -1,171 +1,154 @@
 import React, { useState, useEffect } from 'react'
 
-// Keep track so entrance animation runs only once per session
-let hasHeroAnimatedSession = false
+const PHRASES = [
+  'an artist.',
+  'an observer.',
+  'a creator.',
+  'a designer.',
+]
 
 export default function Hero() {
-  const [shouldAnimate, setShouldAnimate] = useState(() => !hasHeroAnimatedSession)
+  const [phraseIndex, setPhraseIndex] = useState(0)
+  const [charIndex, setCharIndex] = useState(0)
+  const [isDeleting, setIsDeleting] = useState(false)
+  const [isFinished, setIsFinished] = useState(() => {
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return true
+    }
+    return false
+  })
 
   useEffect(() => {
-    if (hasHeroAnimatedSession) return
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setIsFinished(true)
+      return
+    }
 
-    // Respect prefers-reduced-motion
-    if (typeof window !== 'undefined') {
-      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      if (prefersReduced) {
-        hasHeroAnimatedSession = true
-        setShouldAnimate(false)
-        return
+    if (isFinished) return
+
+    const currentPhrase = PHRASES[phraseIndex]
+    let timeoutId
+
+    if (!isDeleting) {
+      if (charIndex < currentPhrase.length) {
+        timeoutId = setTimeout(() => {
+          setCharIndex((prev) => prev + 1)
+        }, 75)
+      } else {
+        if (phraseIndex === PHRASES.length - 1) {
+          setIsFinished(true)
+          return
+        }
+        timeoutId = setTimeout(() => {
+          setIsDeleting(true)
+        }, 1200)
+      }
+    } else {
+      if (charIndex > 0) {
+        timeoutId = setTimeout(() => {
+          setCharIndex((prev) => prev - 1)
+        }, 45)
+      } else {
+        setIsDeleting(false)
+        setPhraseIndex((prev) => prev + 1)
+        timeoutId = setTimeout(() => {}, 220)
       }
     }
 
-    hasHeroAnimatedSession = true
-  }, [])
+    return () => clearTimeout(timeoutId)
+  }, [charIndex, isDeleting, phraseIndex, isFinished])
+
+  const displayedText = isFinished
+    ? PHRASES[PHRASES.length - 1]
+    : PHRASES[phraseIndex].slice(0, charIndex)
+
+  const handleExploreClick = (e) => {
+    e.preventDefault()
+    const workSection = document.getElementById('work')
+    if (workSection) {
+      const yOffset = 0
+      const y = workSection.getBoundingClientRect().top + window.pageYOffset + yOffset
+      window.scrollTo({
+        top: Math.max(0, y),
+        behavior: 'smooth',
+      })
+    }
+  }
 
   return (
-    <section className="w-full bg-[#1E1E1E] text-white pt-10 sm:pt-14 md:pt-16 pb-20 md:pb-28">
-      <div className="max-w-[1120px] mx-auto px-4 sm:px-8 lg:px-12">
-        
-        {/* Header Block: Heading -> Handwritten Tagline -> Introductory Paragraph */}
-        <div className="text-center mb-10 sm:mb-12 md:mb-14">
-          {/* 1. Heading */}
-          <h1 className="text-3xl sm:text-[40px] md:text-[46px] font-bold tracking-tight text-white mb-2 sm:mb-2.5">
-            Hi! I’m Aditi.
-          </h1>
+    <section
+      id="hero"
+      className="sticky top-0 z-10 w-full min-h-[100svh] lg:h-screen flex flex-col justify-center bg-[#111111] text-[#F2F0EC] overflow-hidden py-16 sm:py-20 lg:py-0"
+    >
+      {/* Subtle tech background dot grid & ambient glow */}
+      <div className="absolute inset-0 bg-tech-dots pointer-events-none opacity-40" />
+      <div 
+        className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[300px] bg-[#168BFF]/[0.035] rounded-full blur-[100px] pointer-events-none" 
+        aria-hidden="true" 
+      />
 
-          {/* 2. Handwritten Tagline */}
-          <p className="font-handwriting italic text-2xl sm:text-3xl md:text-[32px] text-white font-normal mb-3 sm:mb-3.5 leading-snug">
-            Making, noticing & creating since 2005.
-          </p>
+      <div className="relative max-w-[1120px] mx-auto px-6 sm:px-10 lg:px-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+          {/* Left Column: Existing Typography & CTA */}
+          <div className="lg:col-span-7 flex flex-col items-start">
+            {/* First Line */}
+            <h1 className="block font-sans font-bold tracking-tight text-[32px] sm:text-[40px] leading-tight text-[#F2F0EC] mb-2 sm:mb-3">
+              Hi, I'm Aditi.
+            </h1>
 
-          {/* 3. Introductory Paragraph */}
-          <p className="text-[#E0E0E0] text-base sm:text-lg md:text-[19px] font-normal leading-relaxed max-w-[580px] mx-auto px-4">
-            I’m a UX designer who enjoys understanding problems,<br className="hidden sm:inline" /> exploring ideas, and making things simpler.
-          </p>
+            {/* Second Line: Typewriter sequence (restored to earlier size, single line) */}
+            <div className="font-sans font-bold tracking-[-0.035em] text-[clamp(2.4rem,7vw,5.2rem)] leading-[1.08] mb-6 sm:mb-8 text-[#F2F0EC] whitespace-nowrap">
+              <div className="inline-flex items-baseline flex-nowrap whitespace-nowrap">
+                <span className="whitespace-nowrap">I'm&nbsp;</span>
+                <span className="inline-grid grid-cols-1 grid-rows-1 align-baseline whitespace-nowrap">
+                  {/* Invisible ghost to hold maximum width of longest phrase */}
+                  <span className="col-start-1 row-start-1 opacity-0 pointer-events-none select-none invisible whitespace-nowrap" aria-hidden="true">
+                    an observer.
+                  </span>
+                  {/* Visible animated phrase with electric blue cursor */}
+                  <span className="col-start-1 row-start-1 inline-flex items-baseline whitespace-nowrap text-[#F2F0EC]">
+                    <span className="whitespace-nowrap">{displayedText}</span>
+                    <span
+                      className="inline-block w-[3px] sm:w-[4px] md:w-[5px] h-[0.78em] bg-[#168BFF] ml-1.5 sm:ml-2 align-middle self-center animate-cursor-blink"
+                      aria-hidden="true"
+                    />
+                  </span>
+                </span>
+              </div>
+            </div>
+
+            {/* Supporting Copy */}
+            <p className="text-[#A9A9A9] text-base sm:text-lg md:text-[20px] font-normal leading-relaxed max-w-[510px] mb-10 sm:mb-12">
+              I turn curiosity, observations and ideas into thoughtful digital experiences.
+            </p>
+
+            {/* Minimal Outlined CTA Button */}
+            <a
+              href="#work"
+              onClick={handleExploreClick}
+              className="group inline-flex items-center gap-2.5 px-6 sm:px-7 py-3 sm:py-3.5 rounded-full border border-white/20 text-[#F2F0EC] text-sm sm:text-[15px] font-medium tracking-wide transition-all duration-300 hover:border-[#168BFF] hover:text-[#168BFF] hover:bg-[#168BFF]/[0.06] hover:shadow-[0_0_24px_rgba(22,139,255,0.22)] active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#168BFF]"
+            >
+              <span>Explore my work</span>
+              <span className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                ↗
+              </span>
+            </a>
+          </div>
+
+          {/* Right Column: Hero Portrait PNG */}
+          <div className="lg:col-span-5 flex justify-center lg:justify-end items-center pt-8 sm:pt-10 lg:pt-0">
+            <div className="w-full max-w-[260px] sm:max-w-[310px] md:max-w-[350px] lg:max-w-[380px] xl:max-w-[400px] flex justify-center lg:justify-end">
+              <img
+                src="/images/hero/hero%20image.png"
+                alt="Aditi portrait composition"
+                width={1156}
+                height={1089}
+                className="w-full h-auto object-contain select-none pointer-events-none"
+                draggable={false}
+              />
+            </div>
+          </div>
         </div>
-
-        {/* 4. 5-Column Photo Collage (Max width capped at 942px, responsive 100%, centered) */}
-        <div className="flex items-center justify-center gap-2 sm:gap-2.5 md:gap-3 lg:gap-3.5 w-full max-w-[942px] mx-auto">
-          
-          {/* Column 1: Far-left Wing (Teaching kids) */}
-          <div className="w-[15%] sm:w-[15.5%] flex-shrink-0 self-center">
-            <div
-              className={`relative ${shouldAnimate ? 'hero-photo-stagger' : ''}`}
-              style={shouldAnimate ? { animationDelay: '60ms' } : undefined}
-            >
-              <div className="relative aspect-square w-full overflow-hidden rounded-xl sm:rounded-2xl shadow-md sm:shadow-lg">
-                <img
-                  src="/images/hero/portfolio_image1.png"
-                  alt="Community and teaching"
-                  className="w-full h-full object-cover select-none pointer-events-none"
-                  draggable={false}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Column 2: Left Mid Stack (Childhood 2005 & Painting Moon) */}
-          <div className="w-[18%] sm:w-[18.5%] flex-shrink-0 flex flex-col gap-2 sm:gap-2.5 md:gap-3 self-center">
-            {/* Top: 2005 Childhood Painting */}
-            <div
-              className={`relative ${shouldAnimate ? 'hero-photo-stagger' : ''}`}
-              style={shouldAnimate ? { animationDelay: '180ms' } : undefined}
-            >
-              <div className="relative aspect-[4/3.4] w-full overflow-hidden rounded-xl sm:rounded-2xl shadow-md sm:shadow-lg">
-                <img
-                  src="/images/hero/portfolio_image2.png"
-                  alt="Childhood painting"
-                  className="w-full h-full object-cover select-none pointer-events-none"
-                  draggable={false}
-                />
-              </div>
-            </div>
-
-            {/* Bottom: Moon Canvas Painting */}
-            <div
-              className={`relative ${shouldAnimate ? 'hero-photo-stagger' : ''}`}
-              style={shouldAnimate ? { animationDelay: '300ms' } : undefined}
-            >
-              <div className="relative aspect-[4/3.7] w-full overflow-hidden rounded-xl sm:rounded-2xl shadow-md sm:shadow-lg">
-                <img
-                  src="/images/hero/portfolio_image3.png"
-                  alt="Moon painting on canvas"
-                  className="w-full h-full object-cover select-none pointer-events-none"
-                  draggable={false}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Column 3: Center Dominant Hero Portrait (Aditi at the beach) */}
-          <div className="w-[30%] sm:w-[31%] flex-shrink-0 self-center">
-            <div
-              className={`relative ${shouldAnimate ? 'hero-photo-stagger' : ''}`}
-              style={shouldAnimate ? { animationDelay: '820ms' } : undefined}
-            >
-              <div className="relative aspect-[10/16] w-full overflow-hidden rounded-xl sm:rounded-2xl shadow-xl">
-                <img
-                  src="/images/hero/portfolio_image4.png"
-                  alt="Aditi Chaware"
-                  className="w-full h-full object-cover object-center select-none pointer-events-none"
-                  draggable={false}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Column 4: Right Mid Stack (Dance & Library Bookshelf) */}
-          <div className="w-[18%] sm:w-[18.5%] flex-shrink-0 flex flex-col gap-2 sm:gap-2.5 md:gap-3 self-center">
-            {/* Top: Traditional Dance */}
-            <div
-              className={`relative ${shouldAnimate ? 'hero-photo-stagger' : ''}`}
-              style={shouldAnimate ? { animationDelay: '420ms' } : undefined}
-            >
-              <div className="relative aspect-[4/3.4] w-full overflow-hidden rounded-xl sm:rounded-2xl shadow-md sm:shadow-lg">
-                <img
-                  src="/images/hero/portfolio_image5.png"
-                  alt="Dance performance"
-                  className="w-full h-full object-cover select-none pointer-events-none"
-                  draggable={false}
-                />
-              </div>
-            </div>
-
-            {/* Bottom: Library Research */}
-            <div
-              className={`relative ${shouldAnimate ? 'hero-photo-stagger' : ''}`}
-              style={shouldAnimate ? { animationDelay: '540ms' } : undefined}
-            >
-              <div className="relative aspect-[4/3.8] w-full overflow-hidden rounded-xl sm:rounded-2xl shadow-md sm:shadow-lg">
-                <img
-                  src="/images/hero/portfolio_image6.png"
-                  alt="Research in library"
-                  className="w-full h-full object-cover select-none pointer-events-none"
-                  draggable={false}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Column 5: Far-right Wing (Camera photography) */}
-          <div className="w-[15%] sm:w-[15.5%] flex-shrink-0 self-center">
-            <div
-              className={`relative ${shouldAnimate ? 'hero-photo-stagger' : ''}`}
-              style={shouldAnimate ? { animationDelay: '660ms' } : undefined}
-            >
-              <div className="relative aspect-square w-full overflow-hidden rounded-xl sm:rounded-2xl shadow-md sm:shadow-lg">
-                <img
-                  src="/images/hero/portfolio_image7.png"
-                  alt="Observing through camera"
-                  className="w-full h-full object-cover select-none pointer-events-none"
-                  draggable={false}
-                />
-              </div>
-            </div>
-          </div>
-
-        </div>
-
       </div>
     </section>
   )

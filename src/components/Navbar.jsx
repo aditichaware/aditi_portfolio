@@ -1,131 +1,153 @@
-import React, { useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Menu, X } from 'lucide-react'
+import React, { useState, useEffect } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import {
+  Home,
+  Briefcase,
+  UserRound,
+  Mail,
+  FileText,
+} from 'lucide-react'
+
+const NAV_ITEMS = [
+  { id: 'home', label: 'Home', icon: Home, type: 'home' },
+  { id: 'work', label: 'Work', icon: Briefcase, type: 'scroll', target: 'work' },
+  { id: 'about', label: 'About', icon: UserRound, type: 'scroll', target: 'about' },
+  { id: 'contact', label: 'Contact', icon: Mail, type: 'scroll', target: 'contact' },
+  {
+    id: 'resume',
+    label: 'Resume',
+    icon: FileText,
+    type: 'external',
+    target: 'https://drive.google.com/file/d/1RfIvlnV09x-jF51NwtemdwOD-CPzBet8/view?usp=sharing',
+  },
+]
 
 export default function Navbar() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
-  const isHomePage = location.pathname === '/'
+  const isHomePage = location.pathname === '/' || location.pathname === ''
+
+  const [activeSection, setActiveSection] = useState('home')
+  const [hoveredId, setHoveredId] = useState(null)
+
+  useEffect(() => {
+    if (!isHomePage) {
+      if (location.pathname === '/about') {
+        setActiveSection('about')
+      } else if (location.pathname.startsWith('/work')) {
+        setActiveSection('work')
+      } else {
+        setActiveSection('')
+      }
+      return
+    }
+
+    const handleScroll = () => {
+      const scrollY = window.pageYOffset || document.documentElement.scrollTop
+      const windowHeight = window.innerHeight
+
+      const contactElem = document.getElementById('contact')
+      const aboutElem = document.getElementById('about')
+      const workElem = document.getElementById('work')
+
+      if (contactElem && scrollY + windowHeight >= document.documentElement.scrollHeight - 160) {
+        setActiveSection('contact')
+      } else if (aboutElem && scrollY >= aboutElem.offsetTop - 240) {
+        setActiveSection('about')
+      } else if (workElem && scrollY >= workElem.offsetTop - 240) {
+        setActiveSection('work')
+      } else {
+        setActiveSection('home')
+      }
+    }
+
+    handleScroll()
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [location.pathname, isHomePage])
 
   const scrollToSection = (id) => {
-    setMobileMenuOpen(false)
-    if (location.pathname === '/') {
-      setTimeout(() => {
-        const element = document.getElementById(id)
-        if (element) {
-          const yOffset = -16
-          const y = element.getBoundingClientRect().top + window.pageYOffset + yOffset
-          window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' })
-          if (window.location.hash !== `#${id}`) {
-            window.history.pushState(null, '', `/#${id}`)
-          }
+    if (isHomePage) {
+      const element = document.getElementById(id)
+      if (element) {
+        const yOffset = -24
+        const y = element.getBoundingClientRect().top + window.pageYOffset + yOffset
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' })
+        if (window.location.hash !== `#${id}`) {
+          window.history.pushState(null, '', `/#${id}`)
         }
-      }, 50)
+      }
     } else {
       navigate(`/#${id}`)
     }
   }
 
+  const handleItemClick = (item) => {
+    if (item.type === 'home') {
+      if (isHomePage) {
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      } else {
+        navigate('/')
+      }
+    } else if (item.type === 'route') {
+      navigate(item.target)
+    } else if (item.type === 'scroll') {
+      scrollToSection(item.target)
+    } else if (item.type === 'external') {
+      window.open(item.target, '_blank', 'noopener,noreferrer')
+    }
+  }
+
   return (
-    <header className="w-full bg-[#1E1E1E] transition-colors duration-200">
-      <div className="max-w-[1120px] mx-auto px-6 sm:px-10 lg:px-12 pt-8 md:pt-10 pb-4 md:pb-6 flex items-center justify-between">
-        {/* Left: Logo */}
-        <Link 
-          to="/" 
-          onClick={() => {
-            if (isHomePage) {
-              window.scrollTo({ top: 0, behavior: 'smooth' })
-            }
-          }}
-          className="flex items-center transition-opacity hover:opacity-90"
-          aria-label="Aditi Portfolio Home"
-        >
-          <img 
-            src="/images/hero/portfolio_logo.png" 
-            alt="aC" 
-            className="h-10 sm:h-11 md:h-12 w-auto object-contain"
-          />
-        </Link>
+    <header className="sticky top-3 sm:top-5 z-50 flex justify-center items-center w-full px-3 sm:px-4 pointer-events-none transition-all duration-300">
+      <nav
+        aria-label="Main Navigation"
+        onMouseLeave={() => setHoveredId(null)}
+        className="pointer-events-auto inline-flex items-center gap-0.5 sm:gap-1 p-1 sm:p-1.5 rounded-full bg-[#141414]/90 backdrop-blur-md border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.5)] max-w-[calc(100vw-24px)] overflow-x-auto no-scrollbar"
+      >
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.icon
+          // If any item is currently hovered, only that item is highlighted.
+          // Otherwise, the active section item is highlighted.
+          const isHighlighted = hoveredId !== null
+            ? hoveredId === item.id
+            : activeSection === item.id
 
-        {/* Right: Desktop Navigation Links */}
-        <nav className="hidden md:flex items-center space-x-9 lg:space-x-12 text-[13px] lg:text-sm tracking-[0.08em] font-medium uppercase text-[#E5E5E5]">
-          <button
-            onClick={() => scrollToSection('work')}
-            className="hover:text-white transition-colors cursor-pointer"
-          >
-            MY WORK
-          </button>
-          
-          <Link
-            to="/about"
-            className="hover:text-white transition-colors cursor-pointer"
-          >
-            ABOUT ME
-          </Link>
-          
-          <button
-            onClick={() => scrollToSection('contact')}
-            className="hover:text-white transition-colors cursor-pointer"
-          >
-            CONTACT
-          </button>
-          
-          <a
-            href="https://drive.google.com/file/d/1RfIvlnV09x-jF51NwtemdwOD-CPzBet8/view?usp=sharing"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-white transition-colors cursor-pointer"
-          >
-            RESUME
-          </a>
-        </nav>
+          return (
+            <button
+              key={item.id}
+              onClick={() => handleItemClick(item)}
+              onMouseEnter={() => setHoveredId(item.id)}
+              onFocus={() => setHoveredId(item.id)}
+              onBlur={() => setHoveredId(null)}
+              aria-label={item.label}
+              aria-current={activeSection === item.id ? 'page' : undefined}
+              className={`relative inline-flex items-center justify-center rounded-full text-[13px] sm:text-sm font-medium transition-all duration-[220ms] ease-out px-3.5 sm:px-4 py-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#168BFF] cursor-pointer ${
+                isHighlighted
+                  ? 'bg-[#282828] text-white shadow-sm'
+                  : 'text-[#A9A9A9] hover:text-[#F2F0EC]'
+              }`}
+            >
+              {/* Icon: Smoothly reveals when item is highlighted, collapses when un-highlighted */}
+              <span
+                className={`inline-flex items-center justify-center overflow-hidden transition-all duration-[220ms] ease-out shrink-0 ${
+                  isHighlighted
+                    ? 'w-3.5 sm:w-4 opacity-100 translate-x-0 mr-1.5'
+                    : 'w-0 opacity-0 -translate-x-2 mr-0'
+                }`}
+                aria-hidden="true"
+              >
+                <Icon className="w-3.5 h-3.5 stroke-[2] shrink-0 text-current" />
+              </span>
 
-        {/* Mobile Hamburger Button */}
-        <div className="md:hidden">
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 text-[#E5E5E5] hover:text-white focus:outline-none"
-            aria-label="Toggle navigation menu"
-          >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile Dropdown */}
-      {mobileMenuOpen && (
-        <div className="md:hidden bg-[#1E1E1E] px-8 py-6 space-y-5 border-t border-zinc-800/60">
-          <button
-            onClick={() => scrollToSection('work')}
-            className="block w-full text-left text-sm tracking-[0.08em] uppercase font-medium text-[#E5E5E5] hover:text-white"
-          >
-            MY WORK
-          </button>
-          <Link
-            to="/about"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block w-full text-left text-sm tracking-[0.08em] uppercase font-medium text-[#E5E5E5] hover:text-white"
-          >
-            ABOUT ME
-          </Link>
-          <button
-            onClick={() => scrollToSection('contact')}
-            className="block w-full text-left text-sm tracking-[0.08em] uppercase font-medium text-[#E5E5E5] hover:text-white"
-          >
-            CONTACT
-          </button>
-          <a
-            href="https://drive.google.com/file/d/1RfIvlnV09x-jF51NwtemdwOD-CPzBet8/view?usp=sharing"
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block w-full text-left text-sm tracking-[0.08em] uppercase font-medium text-[#E5E5E5] hover:text-white"
-          >
-            RESUME
-          </a>
-        </div>
-      )}
+              {/* Text label */}
+              <span className="whitespace-nowrap tracking-normal transition-colors duration-[220ms]">
+                {item.label}
+              </span>
+            </button>
+          )
+        })}
+      </nav>
     </header>
   )
 }

@@ -63,7 +63,7 @@ function ScrollManager() {
 
 export default function App() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#1E1E1E] text-white font-sans selection:bg-sand-300 selection:text-charcoal-950">
+    <div className="min-h-screen flex flex-col bg-[#111111] text-[#F2F0EC] font-sans selection:bg-[#168BFF]/30 selection:text-white">
       <ScrollManager />
       <Navbar />
       <div className="flex-1">

@@ -15,6 +15,10 @@ export default {
     },
     extend: {
       colors: {
+        electric: '#168BFF',
+        bgDark: '#111111',
+        textPrimary: '#F2F0EC',
+        textSecondary: '#A9A9A9',
         charcoal: {
           950: '#0E0F10',
           900: '#141517',
@@ -46,8 +50,8 @@ export default {
         }
       },
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', 'Inter', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
-        display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+        sans: ['"Instrument Sans"', '"Plus Jakarta Sans"', 'Inter', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
+        display: ['"Instrument Sans"', '"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
         handwriting: ['"Caveat"', '"Reenie Beanie"', 'cursive'],
         editorial: ['"Instrument Serif"', 'Georgia', 'serif'],
       },
